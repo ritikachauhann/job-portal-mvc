@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - Job Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body class="<%= session.role %>-theme">
+  <button id="themeToggle" class="theme-toggle-fixed" aria-label="Toggle theme">
+    <span class="theme-icon">🌙</span>
+  </button>
+  
+  <nav class="navbar">
+    <div class="nav-container">
+      <h1 class="logo">Job Portal</h1>
+      <div class="nav-right">
+        <a href="/dashboard" class="btn btn-secondary">Dashboard</a>
+        <span class="user-name">Welcome, <%= session.name %></span>
+        <a href="/logout" class="btn btn-secondary">Logout</a>
+      </div>
+    </div>
+  </nav>
+  
+  <div class="dashboard-container">
+    <div class="profile-container">
+      <h2>My Profile</h2>
+      
+      <% if (success) { %>
+        <div class="success-message"><%= success %></div>
+      <% } %>
+      
+      <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+      <% } %>
+      
+      <div class="profile-card">
+        <form action="/profile/update" method="POST" enctype="multipart/form-data">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" name="name" value="<%= user.name %>" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email (Cannot be changed)</label>
+              <input type="email" id="email" value="<%= user.email %>" disabled>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" value="<%= user.phone || '' %>">
+            </div>
+            
+            <div class="form-group">
+              <label for="location">Location</label>
+              <input type="text" id="location" name="location" value="<%= user.location || '' %>" placeholder="City, State">
+            </div>
+          </div>
+          
+          <% if (session.role === 'employee') { %>
+            <div class="form-group">
+              <label for="skills">Skills (comma separated)</label>
+              <input type="text" id="skills" name="skills" value="<%= user.skills || '' %>" placeholder="JavaScript, React, Node.js">
+            </div>
+            
+            <div class="form-group">
+              <label for="resume">Upload Resume (PDF only, max 5MB)</label>
+              <input type="file" id="resume" name="resume" accept=".pdf">
+              <% if (user.resume) { %>
+                <p class="file-info">Current resume: <a href="/download-resume/<%= user._id %>" class="download-link">Download</a></p>
+              <% } %>
+            </div>
+          <% } else { %>
+            <div class="form-group">
+              <label for="company">Company Name</label>
+              <input type="text" id="company" name="company" value="<%= user.company || '' %>">
+            </div>
+          <% } %>
+          
+          <div class="form-group">
+            <label for="website">Website/Portfolio</label>
+            <input type="url" id="website" name="website" value="<%= user.website || '' %>" placeholder="https://yourwebsite.com">
+          </div>
+          
+          <div class="form-group">
+            <label for="bio">Bio/About</label>
+            <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself..."><%= user.bio || '' %></textarea>
+          </div>
+          
+          <% if (session.role === 'employee') { %>
+            <div class="form-group">
+              <label for="experience">Work Experience</label>
+              <textarea id="experience" name="experience" rows="4" placeholder="Your work experience..."><%= user.experience || '' %></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="education">Education</label>
+              <textarea id="education" name="education" rows="4" placeholder="Your educational background..."><%= user.education || '' %></textarea>
+            </div>
+          <% } %>
+          
+          <button type="submit" class="btn btn-primary">Update Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <script src="/js/theme.js"></script>
+</body>
+</html>

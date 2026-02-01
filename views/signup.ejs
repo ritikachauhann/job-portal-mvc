@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - Job Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+  <button id="themeToggle" class="theme-toggle-fixed" aria-label="Toggle theme">
+    <span class="theme-icon">🌙</span>
+  </button>
+  
+  <div class="auth-container">
+    <div class="auth-box">
+      <h1>Job Portal</h1>
+      <h2>Create Your Account</h2>
+      
+      <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+      <% } %>
+      
+      <form id="signupForm" action="/signup" method="POST">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" required>
+          <span class="error-text" id="nameError"></span>
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+          <span class="error-text" id="emailError"></span>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+          <span class="error-text" id="passwordError"></span>
+        </div>
+        
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" required>
+          <span class="error-text" id="phoneError"></span>
+        </div>
+        
+        <div class="form-group">
+          <label for="role">I am a:</label>
+          <select id="role" name="role" required>
+            <option value="">Select Role</option>
+            <option value="employee">Job Seeker (Employee)</option>
+            <option value="employer">Recruiter (Employer)</option>
+          </select>
+          <span class="error-text" id="roleError"></span>
+        </div>
+        
+        <div class="form-group" id="companyGroup" style="display: none;">
+          <label for="company">Company Name</label>
+          <input type="text" id="company" name="company">
+          <span class="error-text" id="companyError"></span>
+        </div>
+        
+        <div class="form-group" id="skillsGroup" style="display: none;">
+          <label for="skills">Skills (comma separated)</label>
+          <input type="text" id="skills" name="skills" placeholder="e.g. JavaScript, React, Node.js">
+          <span class="error-text" id="skillsError"></span>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Sign Up</button>
+      </form>
+      
+      <p class="auth-link">Already have an account? <a href="/login">Login here</a></p>
+    </div>
+  </div>
+  
+  <script src="/js/validation.js"></script>
+  <script src="/js/theme.js"></script>
+  <script>
+    const roleSelect = document.getElementById('role');
+    const companyGroup = document.getElementById('companyGroup');
+    const skillsGroup = document.getElementById('skillsGroup');
+    const companyInput = document.getElementById('company');
+    const skillsInput = document.getElementById('skills');
+    
+    roleSelect.addEventListener('change', function() {
+      if (this.value === 'employer') {
+        companyGroup.style.display = 'block';
+        skillsGroup.style.display = 'none';
+        companyInput.required = true;
+        skillsInput.required = false;
+      } else if (this.value === 'employee') {
+        companyGroup.style.display = 'none';
+        skillsGroup.style.display = 'block';
+        companyInput.required = false;
+        skillsInput.required = true;
+      } else {
+        companyGroup.style.display = 'none';
+        skillsGroup.style.display = 'none';
+        companyInput.required = false;
+        skillsInput.required = false;
+      }
+    });
+    
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      let isValid = true;
+      
+      document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
+      
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const phone = document.getElementById('phone').value;
+      const role = document.getElementById('role').value;
+      
+      if (name.length < 3) {
+        document.getElementById('nameError').textContent = 'Name must be at least 3 characters';
+        isValid = false;
+      }
+      
+      if (!validateEmail(email)) {
+        document.getElementById('emailError').textContent = 'Please enter a valid email';
+        isValid = false;
+      }
+      
+      if (password.length < 6) {
+        document.getElementById('passwordError').textContent = 'Password must be at least 6 characters';
+        isValid = false;
+      }
+      
+      if (!validatePhone(phone)) {
+        document.getElementById('phoneError').textContent = 'Please enter a valid phone number';
+        isValid = false;
+      }
+      
+      if (!role) {
+        document.getElementById('roleError').textContent = 'Please select a role';
+        isValid = false;
+      }
+      
+      if (role === 'employer' && !document.getElementById('company').value) {
+        document.getElementById('companyError').textContent = 'Company name is required';
+        isValid = false;
+      }
+      
+      if (role === 'employee' && !document.getElementById('skills').value) {
+        document.getElementById('skillsError').textContent = 'Skills are required';
+        isValid = false;
+      }
+      
+      if (!isValid) {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
